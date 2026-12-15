@@ -85,15 +85,13 @@ public class DefaultBookingService implements BookingService {
     @Override
     @Transactional(readOnly = true)
     public BookingResponse findByPublicId(UUID publicId) {
-        log.debug("Fetching booking by publicId={}", publicId);
-        return BookingMapper.toResponse(requireBooking(publicId, null, true));
+        return fetchBookingResponse(publicId, null, true);
     }
 
     @Override
     @Transactional(readOnly = true)
     public BookingResponse findByPublicId(UUID publicId, String callerEmail, boolean isAdmin) {
-        log.debug("Fetching booking by publicId={}", publicId);
-        return BookingMapper.toResponse(requireBooking(publicId, callerEmail, isAdmin));
+        return fetchBookingResponse(publicId, callerEmail, isAdmin);
     }
 
     @Override
@@ -138,6 +136,11 @@ public class DefaultBookingService implements BookingService {
         eventPublisher.publishEvent(
                 new BookingConfirmedEvent(found.getPublicId(), found.getCustomerEmail(), found.getCustomerName()));
         return BookingMapper.toResponse(found);
+    }
+
+    private BookingResponse fetchBookingResponse(UUID publicId, String callerEmail, boolean isAdmin) {
+        log.debug("Fetching booking by publicId={}", publicId);
+        return BookingMapper.toResponse(requireBooking(publicId, callerEmail, isAdmin));
     }
 
     private List<AvailableSlotsResponse.TimeSlot> availableSlots(
