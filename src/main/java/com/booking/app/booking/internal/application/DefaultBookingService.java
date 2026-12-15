@@ -175,7 +175,7 @@ public class DefaultBookingService implements BookingService {
             bookingRepository.saveAndFlush(booking);
         } catch (DataIntegrityViolationException e) {
             if (isOverlappingBookingViolation(e)) {
-                throw new BookingSlotAlreadyTakenException(booking.getStartsAt(), booking.getStartsAt(), e);
+                throw new BookingSlotAlreadyTakenException(booking.getStartsAt(), booking.getEndsAt(), e);
             }
             throw e;
         }
