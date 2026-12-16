@@ -1,5 +1,6 @@
 package com.booking.app.booking.internal.web;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
@@ -22,6 +23,7 @@ public record CreateBookingRequest(
         @NotNull(message = "endsAt is required")
         Instant endsAt) {
 
+    @JsonIgnore
     @AssertTrue(message = "endsAt must be after startsAt")
     public boolean isEndsAtAfterStartsAt() {
         return startsAt == null || endsAt == null || endsAt.isAfter(startsAt);

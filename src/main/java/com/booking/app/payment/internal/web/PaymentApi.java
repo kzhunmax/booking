@@ -5,11 +5,11 @@ import com.booking.app.payment.PaymentResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -31,15 +31,11 @@ public interface PaymentApi {
             description =
                     "Charges customer for a pending booking. Protected with an Idempotency-Key header to prevent duplicate charges.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Payment created and processed successfully"),
-        @ApiResponse(
-                responseCode = "200",
-                description = "Existing payment result returned for duplicate idempotency key"),
-        @ApiResponse(responseCode = "400", description = "Invalid payload or booking not in PENDING state"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized"),
-        @ApiResponse(responseCode = "409", description = "Idempotency conflict - Key used with different parameters")
-    })
+    @ApiResponse(responseCode = "201", description = "Payment created and processed successfully")
+    @ApiResponse(responseCode = "200", description = "Existing payment result returned for duplicate idempotency key")
+    @ApiResponse(responseCode = "400", description = "Invalid payload or booking not in PENDING state")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
+    @ApiResponse(responseCode = "409", description = "Idempotency conflict - Key used with different parameters")
     @PostMapping
     ResponseEntity<PaymentResponse> create(
             @Parameter(hidden = true) @AuthenticationPrincipal SecurityUser currentUser,
@@ -55,11 +51,9 @@ public interface PaymentApi {
             summary = "Get payment details by ID",
             description = "Retrieves information for a specific payment transaction.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Payment record found"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized"),
-        @ApiResponse(responseCode = "404", description = "Payment not found")
-    })
+    @ApiResponse(responseCode = "200", description = "Payment record found")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
+    @ApiResponse(responseCode = "404", description = "Payment not found")
     @GetMapping("/{publicId}")
     ResponseEntity<PaymentResponse> getById(
             @Parameter(
@@ -73,10 +67,8 @@ public interface PaymentApi {
             summary = "List payment attempts for a booking",
             description = "Retrieves paginated payment transactions recorded for a booking.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "List of payments returned successfully"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized")
-    })
+    @ApiResponse(responseCode = "200", description = "List of payments returned successfully")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
     @GetMapping
     Page<PaymentResponse> getPaymentAttempts(
             @Parameter(
@@ -86,5 +78,5 @@ public interface PaymentApi {
                     @RequestParam(value = "bookingId")
                     UUID bookingId,
             @Parameter(hidden = true) @AuthenticationPrincipal SecurityUser currentUser,
-            Pageable pageable);
+            @ParameterObject Pageable pageable);
 }

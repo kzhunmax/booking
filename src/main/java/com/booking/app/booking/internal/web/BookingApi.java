@@ -10,7 +10,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -18,6 +17,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -40,12 +40,10 @@ public interface BookingApi {
             summary = "Create an appointment reservation",
             description = "Reserves a time slot for the specified resource. Prevents overlapping bookings.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Booking created successfully in PENDING status"),
-        @ApiResponse(responseCode = "400", description = "Invalid booking interval or resource unavailable"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized - Valid JWT token required"),
-        @ApiResponse(responseCode = "409", description = "Slot collision - Chosen time is already booked")
-    })
+    @ApiResponse(responseCode = "201", description = "Booking created successfully in PENDING status")
+    @ApiResponse(responseCode = "400", description = "Invalid booking interval or resource unavailable")
+    @ApiResponse(responseCode = "401", description = "Unauthorized - Valid JWT token required")
+    @ApiResponse(responseCode = "409", description = "Slot collision - Chosen time is already booked")
     @PostMapping
     ResponseEntity<BookingResponse> create(
             @Parameter(hidden = true) @AuthenticationPrincipal SecurityUser currentUser,
@@ -54,10 +52,8 @@ public interface BookingApi {
     @Operation(
             summary = "Query available slots",
             description = "Computes and returns free, non-overlapping intervals for a resource on a specific date.")
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Available slots returned successfully"),
-        @ApiResponse(responseCode = "404", description = "Resource not found")
-    })
+    @ApiResponse(responseCode = "200", description = "Available slots returned successfully")
+    @ApiResponse(responseCode = "404", description = "Resource not found")
     @GetMapping("/available-slots")
     AvailableSlotsResponse getAvailableSlots(
             @Parameter(description = "ID of the resource to check", example = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11")
@@ -73,11 +69,9 @@ public interface BookingApi {
             description =
                     "Retrieves reservation details. Normal users can only view their own bookings; admins can view any.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Booking found successfully"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized"),
-        @ApiResponse(responseCode = "404", description = "Booking not found")
-    })
+    @ApiResponse(responseCode = "200", description = "Booking found successfully")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
+    @ApiResponse(responseCode = "404", description = "Booking not found")
     @GetMapping("/{publicId}")
     ResponseEntity<BookingResponse> getById(
             @Parameter(description = "Public UUID of the booking", example = "b1eebc99-9c0b-4ef8-bb6d-6bb9bd380a22")
@@ -90,10 +84,8 @@ public interface BookingApi {
             description =
                     "Retrieves a paginated list of bookings with optional filters. Regular users see only their own.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Bookings page returned successfully"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized")
-    })
+    @ApiResponse(responseCode = "200", description = "Bookings page returned successfully")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
     @GetMapping
     Page<BookingResponse> getBookings(
             @Parameter(description = "Optional filter by resource ID") @RequestParam(required = false) UUID resourceId,
@@ -108,18 +100,16 @@ public interface BookingApi {
                     @RequestParam(required = false)
                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
                     Instant to,
-            Pageable pageable);
+            @ParameterObject Pageable pageable);
 
     @Operation(
             summary = "Cancel a booking",
             description = "Cancels an existing booking if permitted by cancellation window policies.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Booking cancelled successfully"),
-        @ApiResponse(responseCode = "400", description = "Cancellation rejected (too late or invalid status)"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized"),
-        @ApiResponse(responseCode = "404", description = "Booking not found")
-    })
+    @ApiResponse(responseCode = "200", description = "Booking cancelled successfully")
+    @ApiResponse(responseCode = "400", description = "Cancellation rejected (too late or invalid status)")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
+    @ApiResponse(responseCode = "404", description = "Booking not found")
     @PostMapping("/{publicId}/cancel")
     ResponseEntity<BookingResponse> cancel(
             @Parameter(description = "Public UUID of the booking") @PathVariable UUID publicId,
@@ -129,14 +119,12 @@ public interface BookingApi {
             summary = "Export bookings report to Excel (.xlsx)",
             description = "Generates and downloads an Excel spreadsheet report of bookings. Requires ADMIN role.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(
-                responseCode = "200",
-                description = "Excel spreadsheet generated successfully",
-                content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")),
-        @ApiResponse(responseCode = "401", description = "Unauthorized"),
-        @ApiResponse(responseCode = "403", description = "Forbidden - Admin access required")
-    })
+    @ApiResponse(
+            responseCode = "200",
+            description = "Excel spreadsheet generated successfully",
+            content = @Content(mediaType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
+    @ApiResponse(responseCode = "403", description = "Forbidden - Admin access required")
     @GetMapping(value = "/export", produces = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     ResponseEntity<byte[]> exportToExcel(
             @Parameter(description = "Optional filter start timestamp (ISO-8601 UTC)")
@@ -155,12 +143,10 @@ public interface BookingApi {
             description = "Total revenue and revenue per resource for bookings with the given status, "
                     + "whose start time falls in the range. Uses JPQL queries. Requires ADMIN role.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Report generated successfully"),
-        @ApiResponse(responseCode = "400", description = "Invalid parameters (e.g. from is after to)"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized"),
-        @ApiResponse(responseCode = "403", description = "Forbidden - Admin access required")
-    })
+    @ApiResponse(responseCode = "200", description = "Report generated successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid parameters (e.g. from is after to)")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
+    @ApiResponse(responseCode = "403", description = "Forbidden - Admin access required")
     @GetMapping("/revenue")
     RevenueReportResponse getRevenueReport(
             @Parameter(description = "Range start (ISO-8601 UTC)", example = "2026-11-01T00:00:00Z")
@@ -180,12 +166,10 @@ public interface BookingApi {
             description = "Resources with the highest revenue for bookings with the given status. "
                     + "Uses a native SQL query. Requires ADMIN role.",
             security = @SecurityRequirement(name = "bearerAuth"))
-    @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Ranking returned successfully"),
-        @ApiResponse(responseCode = "400", description = "Invalid limit (must be 1-100)"),
-        @ApiResponse(responseCode = "401", description = "Unauthorized"),
-        @ApiResponse(responseCode = "403", description = "Forbidden - Admin access required")
-    })
+    @ApiResponse(responseCode = "200", description = "Ranking returned successfully")
+    @ApiResponse(responseCode = "400", description = "Invalid limit (must be 1-100)")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
+    @ApiResponse(responseCode = "403", description = "Forbidden - Admin access required")
     @GetMapping("/revenue/top")
     List<ResourceRevenueResponse> getTopResources(
             @Parameter(description = "Booking status to count (default CONFIRMED)")
